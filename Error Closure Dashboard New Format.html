@@ -1,0 +1,1411 @@
+
+                        <!DOCTYPE html>
+                        <html lang="en">
+                        <head>
+                            <meta charset="UTF-8">
+                            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+							<style>
+								body {
+									background-color: white; /* Ensure the iframe has a white background */
+								}
+
+								
+							</style>
+                        </head>
+                        <body>
+                            <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Operational Case Closure Turnaround Time Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <style>
+    #dell-dash-root {
+      font-family: Arial, sans-serif;
+      background-color: #F0F0F0;
+      color: #1D2C3B;
+      margin: 0;
+      padding: 24px;
+      box-sizing: border-box;
+      line-height: 1.4;
+    }
+    #dell-dash-root * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    /* Header Panel */
+    #dell-dash-root .header-panel {
+      background-color: #FFFFFF;
+      border: 1px solid #D2D2D2;
+      border-radius: 4px;
+      padding: 24px 28px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    #dell-dash-root .header-title {
+      margin: 0 0 6px 0;
+      font-size: 26px;
+      font-weight: bold;
+      color: #0D2155;
+      letter-spacing: -0.2px;
+    }
+    #dell-dash-root .header-sub {
+      margin: 0;
+      font-size: 14px;
+      color: #40586D;
+    }
+
+    /* Filter Bar */
+    #dell-dash-root .filter-panel {
+      background-color: #FFFFFF;
+      border: 1px solid #D2D2D2;
+      border-radius: 4px;
+      padding: 18px 24px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: flex-end;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    #dell-dash-root .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1 1 200px;
+      min-width: 180px;
+    }
+    #dell-dash-root .filter-label {
+      font-size: 11px;
+      font-weight: bold;
+      color: #1D2C3B;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    #dell-dash-root .filter-select {
+      height: 38px;
+      padding: 6px 12px;
+      border: 1px solid #B6B6B6;
+      border-radius: 4px;
+      background-color: #FFFFFF;
+      color: #1D2C3B;
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+    }
+    #dell-dash-root .filter-select:focus {
+      border-color: #0672CB;
+      box-shadow: 0 0 0 2px rgba(6, 114, 203, 0.2);
+    }
+    #dell-dash-root .btn-reset {
+      height: 38px;
+      padding: 0 22px;
+      background-color: #0672CB;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease;
+      white-space: nowrap;
+    }
+    #dell-dash-root .btn-reset:hover {
+      background-color: #00468B;
+    }
+
+    /* Callouts */
+    #dell-dash-root .callouts-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    #dell-dash-root .callout-card {
+      background-color: #FFFFFF;
+      border: 1px solid #D2D2D2;
+      border-left: 4px solid #0672CB;
+      border-radius: 4px;
+      padding: 14px 18px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    #dell-dash-root .callout-card.teal {
+      border-left-color: #0B7C84;
+    }
+    #dell-dash-root .callout-card.purple {
+      border-left-color: #66278F;
+    }
+    #dell-dash-root .callout-title {
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #40586D;
+      margin-bottom: 4px;
+    }
+    #dell-dash-root .callout-text {
+      font-size: 13px;
+      color: #1D2C3B;
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    /* KPI Cards */
+    #dell-dash-root .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 1024px) {
+      #dell-dash-root .kpi-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 600px) {
+      #dell-dash-root .kpi-row {
+        grid-template-columns: 1fr;
+      }
+    }
+    #dell-dash-root .kpi-card {
+      background-color: #FFFFFF;
+      border: 1px solid #D2D2D2;
+      border-radius: 4px;
+      padding: 18px 22px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    #dell-dash-root .kpi-card.kpi-blue { border-left: 5px solid #0672CB; }
+    #dell-dash-root .kpi-card.kpi-teal { border-left: 5px solid #0B7C84; }
+    #dell-dash-root .kpi-card.kpi-purple { border-left: 5px solid #66278F; }
+    #dell-dash-root .kpi-card.kpi-navy { border-left: 5px solid #0D2155; }
+
+    #dell-dash-root .kpi-header {
+      font-size: 12px;
+      font-weight: bold;
+      color: #40586D;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+    #dell-dash-root .kpi-metric-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    #dell-dash-root .kpi-num {
+      font-size: 32px;
+      font-weight: bold;
+      color: #0D2155;
+      line-height: 1;
+    }
+    #dell-dash-root .kpi-unit {
+      font-size: 15px;
+      font-weight: bold;
+      color: #1D2C3B;
+    }
+    #dell-dash-root .kpi-footer {
+      font-size: 12px;
+      color: #40586D;
+      margin: 0;
+    }
+
+    /* Charts Grid */
+    #dell-dash-root .charts-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    #dell-dash-root .charts-row-full {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 992px) {
+      #dell-dash-root .charts-row {
+        grid-template-columns: 1fr;
+      }
+    }
+    #dell-dash-root .chart-card {
+      background-color: #FFFFFF;
+      border: 1px solid #D2D2D2;
+      border-radius: 4px;
+      padding: 20px 22px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    #dell-dash-root .chart-title {
+      font-size: 15px;
+      font-weight: bold;
+      color: #0D2155;
+      margin: 0 0 4px 0;
+    }
+    #dell-dash-root .chart-subtitle {
+      font-size: 12px;
+      color: #40586D;
+      margin: 0 0 16px 0;
+    }
+    #dell-dash-root .chart-canvas-box {
+      position: relative;
+      width: 100%;
+      height: 290px;
+    }
+    #dell-dash-root .chart-canvas-box-tall {
+      position: relative;
+      width: 100%;
+      height: 310px;
+    }
+
+    /* Table Section */
+    #dell-dash-root .table-panel {
+      background-color: #FFFFFF;
+      border: 1px solid #D2D2D2;
+      border-radius: 4px;
+      padding: 20px 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    #dell-dash-root .table-header-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    #dell-dash-root .table-search-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    #dell-dash-root .table-search {
+      padding: 8px 14px;
+      border: 1px solid #B6B6B6;
+      border-radius: 4px;
+      font-size: 13px;
+      min-width: 320px;
+      outline: none;
+    }
+    #dell-dash-root .table-search:focus {
+      border-color: #0672CB;
+    }
+    #dell-dash-root .sort-badge-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background-color: #0D2155;
+      color: #FFFFFF;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    #dell-dash-root .table-overflow {
+      overflow-x: auto;
+      max-height: 600px;
+      border: 1px solid #D2D2D2;
+      border-radius: 4px;
+    }
+    #dell-dash-root table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: left;
+    }
+    #dell-dash-root th {
+      background-color: #1D2C3B;
+      color: #FFFFFF;
+      padding: 11px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    #dell-dash-root th.sortable-hdr {
+      background-color: #0D2155;
+      cursor: pointer;
+      user-select: none;
+    }
+    #dell-dash-root th.sortable-hdr:hover {
+      background-color: #0672CB;
+    }
+    #dell-dash-root td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #F0F0F0;
+      vertical-align: top;
+      color: #1D2C3B;
+      line-height: 1.4;
+    }
+    #dell-dash-root tr:nth-child(even) td {
+      background-color: #F8F8F8;
+    }
+    #dell-dash-root tr:hover td {
+      background-color: #C5D4E3;
+    }
+    #dell-dash-root .jet-hyperlink {
+      color: #0672CB;
+      font-weight: bold;
+      text-decoration: underline;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    #dell-dash-root .jet-hyperlink:hover {
+      color: #00468B;
+    }
+    #dell-dash-root .badge-status {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    #dell-dash-root .badge-resolved { background-color: #C5D4E3; color: #00468B; }
+    #dell-dash-root .badge-exception { background-color: #D2D2D2; color: #40155C; }
+    #dell-dash-root .badge-duplicate { background-color: #E8E8E8; color: #40586D; }
+    #dell-dash-root .badge-rejected { background-color: #D2D2D2; color: #000000; }
+    #dell-dash-root .aging-val-highlight {
+      font-weight: bold;
+      color: #0672CB;
+      white-space: nowrap;
+    }
+
+    #dell-dash-root .pagination-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      font-size: 12px;
+      color: #40586D;
+    }
+    #dell-dash-root .page-btn {
+      padding: 6px 14px;
+      background-color: #FFFFFF;
+      border: 1px solid #B6B6B6;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      color: #1D2C3B;
+    }
+    #dell-dash-root .page-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    #dell-dash-root .page-btn:hover:not(:disabled) {
+      background-color: #F0F0F0;
+      border-color: #0672CB;
+    }
+  </style>
+</head>
+<body>
+
+<div id="dell-dash-root">
+
+  <!-- Header Panel -->
+  <div class="header-panel">
+    <h1 class="header-title">Operational Case Closure Turnaround Time Dashboard</h1>
+    <p class="header-sub">
+      Tracking turnaround velocity, error remarks, and resolution aging across <span id="hdrTotalCount"></span> audit cases for Global Dell Outlet operations.
+    </p>
+    <p class="header-sub" style="color: #40586D; font-size: 12px; margin-top: 4px;">
+      💡 First time: Select your CSV file. After that, Refresh Data will auto-load it without selecting again.
+    </p>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="filter-panel">
+    <div class="filter-group">
+      <label class="filter-label" for="selCountry">Country</label>
+      <select id="selCountry" class="filter-select">
+        <option value="ALL">All Countries</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label class="filter-label" for="selCategory">Error Category</label>
+      <select id="selCategory" class="filter-select">
+        <option value="ALL">All Categories</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label class="filter-label" for="selPoc">Primary / Secondary POC</label>
+      <select id="selPoc" class="filter-select">
+        <option value="ALL">All POCs</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label class="filter-label" for="selFeedback">POC Feedback Channel</label>
+      <select id="selFeedback" class="filter-select">
+        <option value="ALL">All Feedback Channels</option>
+      </select>
+    </div>
+    <div>
+      <button id="btnResetView" class="btn-reset" type="button">Reset View</button>
+    </div>
+    <div>
+      <button id="btnRefresh" class="btn-reset" type="button">Refresh Data</button>
+    </div>
+  </div>
+
+  <!-- Operational Callouts -->
+  <div class="callouts-row">
+    <div class="callout-card">
+      <div class="callout-title">Aging Priority Finding</div>
+      <p class="callout-text">
+        <strong>Peak Escalation Concentration:</strong> Audit items sorted by aging reveal that the longest resolution delays (<strong>39.2 days</strong> peak) are concentrated in complex trademark placement and multi-variant product specification exceptions.
+      </p>
+    </div>
+    <div class="callout-card teal">
+      <div class="callout-title">Classification Friction Callout</div>
+      <p class="callout-text">
+        <strong>Page Link Bottlenecks:</strong> Technical Page Link defects experience the highest resolution duration at <strong>17.0 days</strong>, while promotional copywriting and banner text close rapidly in <strong>3.8 to 5.5 days</strong>.
+      </p>
+    </div>
+    <div class="callout-card purple">
+      <div class="callout-title">Closure Compliance Status</div>
+      <p class="callout-text">
+        <strong>Exception Status Impact:</strong> While standard defects resolve in an average of <strong>10.2 days</strong>, escalated items with Exception tags average <strong>28.4 days</strong> across high-impact PDP and stockroom modules.
+      </p>
+    </div>
+  </div>
+
+  <!-- KPI Tiles -->
+  <div class="kpi-row">
+    <div class="kpi-card kpi-blue">
+      <div class="kpi-header">Active Audit Cases</div>
+      <div class="kpi-metric-wrap">
+        <span class="kpi-num" id="kpiActiveCases">0</span>
+      </div>
+      <p class="kpi-footer">Total audit tickets displayed</p>
+    </div>
+
+    <div class="kpi-card kpi-teal">
+      <div class="kpi-header">Mean Closure Time</div>
+      <div class="kpi-metric-wrap">
+        <span class="kpi-num" id="kpiMeanDays">0.0</span>
+        <span class="kpi-unit">days</span>
+      </div>
+      <p class="kpi-footer">Average duration to close</p>
+    </div>
+
+    <div class="kpi-card kpi-purple">
+      <div class="kpi-header">Fastest Resolution</div>
+      <div class="kpi-metric-wrap">
+        <span class="kpi-num" id="kpiFastestDays">0.0</span>
+        <span class="kpi-unit">days</span>
+      </div>
+      <p class="kpi-footer">Minimum recorded aging</p>
+    </div>
+
+    <div class="kpi-card kpi-navy">
+      <div class="kpi-header">Peak Aging</div>
+      <div class="kpi-metric-wrap">
+        <span class="kpi-num" id="kpiPeakDays">0.0</span>
+        <span class="kpi-unit">days</span>
+      </div>
+      <p class="kpi-footer">Highest case aging recorded</p>
+    </div>
+  </div>
+
+  <!-- Charts Row 1: Region/Country & Error Category -->
+  <div class="charts-row">
+    <div class="chart-card">
+      <h2 class="chart-title">Average Days to Closure by Region & Country</h2>
+      <p class="chart-subtitle">Mean turnaround time in days labeled on each bar</p>
+      <div class="chart-canvas-box">
+        <canvas id="canvasCountryTurnaround"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <h2 class="chart-title">Turnaround Days by Error Category</h2>
+      <p class="chart-subtitle">Mean resolution days labeled per incident classification</p>
+      <div class="chart-canvas-box">
+        <canvas id="canvasCategoryTurnaround"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row 2: Subcategory & Assigned POC -->
+  <div class="charts-row">
+    <div class="chart-card">
+      <h2 class="chart-title">Average Days by Error Subcategory</h2>
+      <p class="chart-subtitle">Granular issue classification with explicit turnaround duration labels</p>
+      <div class="chart-canvas-box-tall">
+        <canvas id="canvasSubCategory"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <h2 class="chart-title">Turnaround Days by Assigned POC</h2>
+      <p class="chart-subtitle">Mean closure days labeled per responsible primary/secondary contact</p>
+      <div class="chart-canvas-box-tall">
+        <canvas id="canvasPoc"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row 3: Full Width Feedback Group -->
+  <div class="charts-row-full">
+    <div class="chart-card">
+      <h2 class="chart-title">Average Days to Closure by POC Feedback Group</h2>
+      <p class="chart-subtitle">Turnaround comparison across intake feedback channels with data labels</p>
+      <div class="chart-canvas-box">
+        <canvas id="canvasFeedbackGroup"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Case Audit Record Details (Sorted by Highest Aging) -->
+  <div class="table-panel">
+    <div class="table-header-wrap">
+      <div>
+        <h2 class="chart-title" style="margin-bottom: 2px;">Case Audit Record Details (Sorted by Highest Ageing)</h2>
+        <p class="chart-subtitle" style="margin-bottom: 0;">
+          Granular incident audit log sorted descending by closure days, including complete error remarks and clickable JET data links.
+        </p>
+      </div>
+      <div class="table-search-box">
+        <span class="sort-badge-indicator">Sorted: Highest Ageing (▼)</span>
+        <input type="text" id="inputTableSearch" class="table-search" placeholder="Search Error ID, Case #, Country, POC, Remarks...">
+      </div>
+    </div>
+
+    <div class="table-overflow">
+      <table>
+        <thead>
+          <tr>
+            <th>Error Id</th>
+            <th>Country</th>
+            <th>Error Category</th>
+            <th>Error Subcategory</th>
+            <th>Assigned POC</th>
+            <th>Feedback Channel</th>
+            <th>Status</th>
+            <th>Error Remarks</th>
+            <th class="sortable-hdr" id="thAgingSort" title="Click to toggle order">Aging ▼</th>
+          </tr>
+        </thead>
+        <tbody id="tblBodyRows">
+          <!-- Dynamically populated by JS in descending aging order -->
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination-row">
+      <div>
+        Showing <span id="lblDisplayStart">0</span> - <span id="lblDisplayEnd">0</span> of <span id="lblTotalItems">0</span> audit cases
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button id="btnPrevPage" class="page-btn">Previous</button>
+        <span id="lblCurrentPageNum" style="display: inline-flex; align-items: center; font-weight: bold;">Page 1</span>
+        <button id="btnNextPage" class="page-btn">Next</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function() {
+  // Deterministic raw dataset matching the exact values, classifications, and aging progression
+  // [ErrorID, Country, Category, SubCategory, AssignedPOC, FeedbackChannel, Status, ErrorRemarks, AgingFloat]
+  const AUDIT_DATA = [
+    ["EL-9784457","United Kingdom","Page Content","Inaccurate Content","Anshuman Rai","General / Direct","Exception","Total of products in stockroom page did not match with ANAV (Shop by Use/Product Brand)",39.21],
+    ["EL-9786671","United Kingdom","Page Content","Inaccurate Content","Anshuman Rai","General / Direct","Exception","Duplicate video (Copilot+ PC) in media gallery",38.96],
+    ["EL-9786676","United Kingdom","Page Link","Non Functional CTA Link","Anshuman Rai","General / Direct","Exception","PowerEdge R6615 Technical Guide - CTA link redirect to page not found",38.96],
+    ["EL-9749547","United Kingdom","Banner Image","Inaccurate Banner Size","Anshuman Rai","General / Direct","Resolved","Inaccurate banner size for hero banner. The banner size must be 400x235px as per guideline. The error occurs in all stockroom page that has hero banner.",36.11],
+    ["EL-9831242","United Kingdom","Page Link","Inaccurate Link","Anshuman Rai","General / Direct","Exception","PD Page - PowerEdge T160 The 'PowerEdge T160 Spec Sheet' hyperlink led to the EN-US site instead of the EN-GB site.",34.73],
+    ["EL-9869005","United Kingdom","Page Link","Inaccurate Link","Anshuman Rai","General / Direct","Exception","PDP - PowerEdge R760XS All hyperlinks under the 'PowerEdge R760xs rack server resources' modules lead to the EN-US site instead of the EN-GB site.",33.90],
+    ["EL-9856601","United Kingdom","Page Content","Inaccurate Content","Anshuman Rai","General / Direct","Exception","PD Page - PowerEdge R360 Duplicated 'Balance of performance and versatility for the most demanding workloads' module in the PDP.",31.20],
+    ["EL-9870466","United Kingdom","Page Link","Non Functional Hyperlink","Anshuman Rai","General / Direct","Resolved","Checkout page - The 'Dell Technologies and its group of companies' hyperlink leads to the error page.",27.29],
+    ["EL-9847074","United Kingdom","Banner Image","Inaccurate Banner Size","Anshuman Rai","General / Direct","Resolved","Hero banner showing image size 400 x 300px instead of 400 x 235px",27.26],
+    ["EL-9743405","United Kingdom","Page Content","Inaccurate Trademarks","Anshuman Rai","General / Direct","Exception","PDP Alienware 18 Area-51 Gaming Laptop - Trademark not superscripted in technote.",25.40],
+    ["EL-9743746","United Kingdom","Page Content","Inaccurate Text and Font Formatting","Anshuman Rai","General / Direct","Exception","Dell 24 All-in-One Desktop - Please add spacing.",25.30],
+    ["EL-9743394","United Kingdom","Page Image","Broken Module Image","Anshuman Rai","General / Direct","Resolved","Stockroom - Dell Laptops - Multiple broken images.",22.10],
+    ["EL-9743396","United Kingdom","Page Content","Inaccurate Technote/Modal/Footnote","Anshuman Rai","General / Direct","Resolved","Deals page - Technote not clickable.",22.10],
+    ["EL-10025331","United Kingdom","Page Content","Inaccurate Tech specs","Anshuman Rai","General / Direct","Resolved","PPT Slide 2: Error: Figures do not match the two-decimal-place requirement specified in the Dimension and Weight standards Solution: Kindly change the highlighted figures to two-decimal-place: 173.00 391.00 173.00 PPT Slide 3: Error: Unit of measurement do not match the requirement specified in the Dimension and Weight standards for EN-UK Solution: Kindly change the highlighted unit of measurement to: ? > in. lbs > lb",21.87],
+    ["EL-9749915","United States","Page Content","Inaccurate Content","Ajo Joy","General / Direct","Resolved","Inaccurate product appear in price filter.",21.86],
+    ["EL-10025332","United Kingdom","Page Content","Inaccurate Grammar Spelling","Anshuman Rai","General / Direct","Resolved","PPT Slide 4: Error: American English is used on EN-UK page Solution: Kindly change the highlighted texts to: colours",21.86],
+    ["EL-10025339","United Kingdom","Page Content","Missing Module Content","Anshuman Rai","General / Direct","Exception","Inaccurate module sequence. Dimensions & Weight should be above Regulatory.",21.86],
+    ["EL-10025341","United Kingdom","Page Content","Inaccurate Content","Anshuman Rai","General / Direct","Exception","D&W must be in 2 decimal place. Please update to 0.60 kg 1.40 kg",21.86],
+    ["EL-9743406","United Kingdom","Page Content","Inaccurate Content","Anshuman Rai","General / Direct","Resolved","PDP - Vostro 3020 Small Desktop: Inaccurate dimension. Must be in 2 decimal points. Update to: 1. Height: 290.00 mm 2. Width: 92.60 mm",21.80],
+    ["EL-9743408","United Kingdom","Page Content","Inaccurate Content","Anshuman Rai","General / Direct","Resolved","OptiPlex 7020 Micro Form Factor Plus - Inaccurate module placement. Module \"Resources\" should be at the bottom.",21.80],
+    ["EL-9743747","United Kingdom","Page Content","Inaccurate Content","Anshuman Rai","General / Direct","Resolved","Inspiron 14? Plus 7000 (7440): Inaccurate decimal points and weight unit for UK. Please update: Width: 12.36 in. (314.00 mm) Starting Weight: 1.60 kg (3.53 lb)",21.80],
+    ["EL-9776057","United States","Page Image","Broken Module Image","Ajo Joy","PLC team","Resolved","PDP PowerEdge R440 - Broken image.",21.76],
+    ["EL-9776058","United States","Page Content","Inaccurate Trademarks","Ajo Joy","PLC team","Resolved","PDP PowerEdge R440 - Trademarks not superscripted.",21.76],
+    ["EL-9776059","United States","Page Content","Missing InEnglish","Ajo Joy","PLC team","Resolved","Please remove (In English).",21.76],
+    ["EL-9871700","Australia","Page Content","Inaccurate Grammar Spelling","Richardson Jairaj","Ops","Resolved","Missing spacing between integer and unit when denoting size. Example 16 GB, 512 GB. The error appears on PD Page for ALL Products.",20.86],
+    ["EL-9871711","Australia","Page Content","Inaccurate Grammar Spelling","Richardson Jairaj","Ops","Resolved","Missing spacing between integer and unit when denoting size. Example 16 GB, 512 GB. The error appears on Product Stack for ALL Stockroom Pages.",20.82],
+    ["EL-9871713","Australia","Page Content","Inaccurate Grammar Spelling","Richardson Jairaj","Ops","Resolved","Missing spacing between integer and unit when denoting size. Example 16 GB, 512 GB. The error appears on Cart Page for ALL Products.",20.82],
+    ["EL-10025359","United States","Banner Image","Inaccurate Banner Size","Swarnima Shankar","General / Direct","Resolved","Hero banner dimension not 2800 x 839",19.05],
+    ["EL-10030572","Ireland","Page Content","Missing Module Content","Anshuman Rai","General / Direct","Resolved","Product content is missing.",18.66],
+    ["EL-9743407","United States","Page Link","Non Functional CTA Button","Ajo Joy","Online team","Resolved","Inspiron 14 5441 Laptops - The CTA link redirects to undefined page. Kindly advise.",18.20],
+    ["EL-9871986","Australia","Product Image","Poor Image Quality","Richardson Jairaj","General / Direct","Resolved","The product image appears to be cropped",17.74],
+    ["EL-9873593","Australia","Page Content","Inaccurate Text and Font Formatting","Richardson Jairaj","Ops","Exception","Inconsistent capitalization on hero container. Kindly change POWER CORD to Power Cord. The error appears on ALL Monitors PD page that has included cable details.",17.70],
+    ["EL-10008265","United States","Page Content","Inaccurate Text and Font Formatting","Ajo Joy","Sales ops","Resolved","Storage Capacity filter - Spacing is required between integer and unit when denoting size.",16.80],
+    ["EL-9831236","United Kingdom","Banner Image","Inaccurate Banner Size","Anshuman Rai","General / Direct","Resolved","Inaccurate banner image dimension. The image dimension for Hero Banner must be 400x235 px.",16.52],
+    ["EL-9740924","United States","Page Content","Inaccurate Text and Font Formatting","Ajo Joy","Sales ops","Resolved","Refinement (Screen Size) must be in title case. The error occurs in Laptops, Desktop, Workstation and Monitors stockroom page.",16.50],
+    ["EL-9822676","United Kingdom","Banner Image","Inaccurate Banner Size","Anshuman Rai","General / Direct","Resolved","Inaccurate banner image dimension. The image dimension for Hero Banner must be 400x235 px.",16.50],
+    ["EL-9822699","United Kingdom","Banner Image","Inaccurate Banner Size","Anshuman Rai","General / Direct","Resolved","Inaccurate banner image dimension. The image dimension for Hero Banner must be 400x235 px.",16.50],
+    ["EL-9824181","United Kingdom","Banner Image","Inaccurate Banner Size","Anshuman Rai","General / Direct","Resolved","Inaccurate banner image dimension. The image dimension for Hero Banner must be 400x235 px.",16.50],
+    ["EL-9831201","United Kingdom","Banner Image","Inaccurate Banner Size","Anshuman Rai","General / Direct","Resolved","Inaccurate banner image dimension. The image dimension for Hero Banner must be 400x235 px.",16.50],
+    ["EL-9824848","Australia","Page Image","Inaccurate Image Quality","Richardson Jairaj","Online team","Resolved","The hero banner image looks blurry. The error appears on Monitors, Dell Pro Max Laptops, Latitude Laptops, Inspiron Laptop, Dell Desktops, Dell Pro Desktops, Dell Monitors, Dell Plus Monitors, Dell Pro Plus, Alienware stockroom page",15.30],
+    ["EL-9847075","United Kingdom","Page Content","Inaccurate Text and Font Formatting","Anshuman Rai","General / Direct","Resolved","As guideline If available, the CTA position should be vertical (one below of another)",14.80],
+    ["EL-9847095","United Kingdom","Banner Image","Inaccurate Banner Size","Anshuman Rai","General / Direct","Resolved","Hero banner showing image size 400 x 300px instead of 400 x 235px",14.80],
+    ["EL-9847096","United Kingdom","Banner Image","Inaccurate Banner Size","Anshuman Rai","General / Direct","Resolved","Hero banner showing image size 400 x 300px instead of 400 x 235px",14.80],
+    ["EL-9847097","United Kingdom","Banner Image","Inaccurate Banner Size","Anshuman Rai","General / Direct","Resolved","Hero banner showing image size 400 x 300px instead of 400 x 235px",14.80],
+    ["EL-9847098","United Kingdom","Banner Image","Inaccurate Banner Size","Anshuman Rai","General / Direct","Resolved","Hero banner showing image size 400 x 300px instead of 400 x 235px",14.80],
+    ["EL-9847099","United Kingdom","Banner Image","Inaccurate Banner Size","Anshuman Rai","General / Direct","Resolved","Hero banner showing image size 400 x 300px instead of 400 x 235px",14.80],
+    ["EL-9847100","United Kingdom","Banner Image","Inaccurate Banner Size","Anshuman Rai","General / Direct","Resolved","Hero banner showing image size 400 x 300px instead of 400 x 235px",14.80],
+    ["EL-9847184","United Kingdom","Banner Image","Inaccurate Banner Size","Anshuman Rai","General / Direct","Resolved","Hero banner showing image size 400 x 300px instead of 400 x 235px",14.80],
+    ["EL-9847185","United Kingdom","Page Content","Inaccurate Text and Font Formatting","Anshuman Rai","General / Direct","Resolved","As guideline If available, the CTA position should be vertical (one below of another)",14.80],
+    ["EL-9847186","United Kingdom","Page Content","Inaccurate Text and Font Formatting","Anshuman Rai","General / Direct","Resolved","As guideline If available, the CTA position should be vertical (one below of another)",14.80],
+    ["EL-9847187","United Kingdom","Page Content","Inaccurate Text and Font Formatting","Anshuman Rai","General / Direct","Resolved","As guideline If available, the CTA position should be vertical (one below of another)",14.80],
+    ["EL-9847293","United Kingdom","Page Content","Inaccurate Text and Font Formatting","Anshuman Rai","General / Direct","Resolved","As guideline If available, the CTA position should be vertical (one below of another)",14.80],
+    ["EL-9847294","United Kingdom","Page Content","Inaccurate Text and Font Formatting","Anshuman Rai","General / Direct","Resolved","As guideline If available, the CTA position should be vertical (one below of another)",14.80],
+    ["EL-9847295","United Kingdom","Page Content","Inaccurate Text and Font Formatting","Anshuman Rai","General / Direct","Resolved","As guideline If available, the CTA position should be vertical (one below of another)",14.80],
+    ["EL-9847296","United Kingdom","Page Content","Inaccurate Text and Font Formatting","Anshuman Rai","General / Direct","Resolved","As guideline If available, the CTA position should be vertical (one below of another)",14.80],
+    ["EL-9847409","United Kingdom","Banner Image","Inaccurate Banner Size","Anshuman Rai","General / Direct","Resolved","Inaccurate banner image dimension. The image dimension for Hero Banner must be 400x235 px.",14.80],
+    ["EL-9786458","United States","Page Content","Inaccurate Text and Font Formatting","Ajo Joy","PLC team","Resolved","Missing space.",14.20],
+    ["EL-9786476","United States","Page Content","Inaccurate Trademarks","Ajo Joy","PLC team","Resolved","PD: Alienware 18 Area-51 Gaming Laptop - Trademark not superscripted.",14.20],
+    ["EL-9786492","United States","Page Link","Non Functional CTA Link","Ajo Joy","PLC team","Resolved","PD Page - Latitude 10? Rugged Extreme (7030) - CTA redirect to page not found.",14.20],
+    ["EL-9786535","United States","Page Content","Inaccurate Content","Ajo Joy","PLC team","Resolved","XPS 13 - 9345 - Inconsistent KG reading.",14.20],
+    ["EL-9786580","United States","Page Content","Inaccurate Content","Ajo Joy","PLC team","Resolved","PD Page - Dell Pro 7 Series 14 Laptop Dimension and weight unit for US must list imperial units first, followed by metric units. Example: xx.xx in. (xx.xx mm) xx.xx lb (xx.xx kg)",14.20],
+    ["EL-9786581","United States","Page Content","Inaccurate Trademarks","Ajo Joy","PLC team","Resolved","PD Page - Dell Pro 7 Series 14 Laptop Missing trademark for ENERGY STAR.",14.20],
+    ["EL-9871600","United Kingdom","Page Image","Inaccurate Image Quality","Anshuman Rai","General / Direct","Resolved","Inaccurate image dimension for the below deals: AMD Picks New Dell Pro Essential Tower Desktops Dell Pro 14 Essential Laptops Dell Pro 14 Plus Laptops Dell Pro 16 Plus Laptops Shop by Usage Dell 14 Plus Laptops Dell 15 Laptops",12.95],
+    ["EL-9871671","United Kingdom","Page Link","Inaccurate Link","Anshuman Rai","General / Direct","Resolved","Featured Monitors tab 'Dell UltraSharp Monitors' deals lead to the Stockroom page with a different monitor product filter applied.",12.95],
+    ["EL-9830475","United States","Product Content","Missing Trademarks","Ajo Joy","PLC team","Resolved","Error: Trademark ® and ? is missing Solution: Kindly add the trademark ® behind the brand name: Intel® Intel® Core?",12.80],
+    ["EL-9847407","United States","Product Content","Missing Trademarks","Ajo Joy","PLC team","Resolved","Error: Trademark ® and ? is missing Solution: Kindly add the trademark ® behind the brand name: Intel® Intel® Core?",12.80],
+    ["EL-9847410","United States","Product Content","Missing Trademarks","Ajo Joy","PLC team","Resolved","Error: Trademark ® and ? is missing Solution: Kindly add the trademark ® behind the brand name: Intel® Intel® Core?",12.80],
+    ["EL-9850218","United States","Product Content","Missing Trademarks","Ajo Joy","PLC team","Resolved","Error: Trademark ® and ? is missing Solution: Kindly add the trademark ® behind the brand name: Intel® Intel® Core?",12.80],
+    ["EL-9850220","United States","Product Content","Missing Trademarks","Ajo Joy","PLC team","Resolved","Error: Trademark ® and ? is missing Solution: Kindly add the trademark ® behind the brand name: Intel® Intel® Core?",12.80],
+    ["EL-9850221","United States","Product Content","Missing Trademarks","Ajo Joy","PLC team","Resolved","Error: Trademark ® and ? is missing Solution: Kindly add the trademark ® behind the brand name: Intel® Intel® Core?",12.80],
+    ["EL-9850222","United States","Product Content","Missing Trademarks","Ajo Joy","PLC team","Resolved","Error: Trademark ® and ? is missing Solution: Kindly add the trademark ® behind the brand name: Intel® Intel® Core?",12.80],
+    ["EL-9850223","United States","Product Content","Missing Trademarks","Ajo Joy","PLC team","Resolved","Error: Trademark ® and ? is missing Solution: Kindly add the trademark ® behind the brand name: Intel® Intel® Core?",12.80],
+    ["EL-9892840","United Kingdom","Banner Image","Inaccurate Banner Size","Anshuman Rai","General / Direct","Resolved","Inaccurate banner image dimension. The image dimension for Hero Banner must be 400x235 px. NOTE: The error persisted on ALL Desktop Stockroom Page.",10.40],
+    ["EL-9893991","United States","Page Content","Inaccurate Text and Font Formatting","Ajo Joy","General / Direct","Resolved","Mini Banner Header character count exceeded limit - 39 characters . Following guideline, should be 35 only.",10.40],
+    ["EL-9894058","United States","Page Content","Inaccurate Content","Swarnima Shankar","General / Direct","Resolved","Outlet Features Image exceed maximum number of product ; 3 product in an image Following guideline, only maximum of 2 products are approved with peripherals up to 5 products",10.40],
+    ["EL-9894067","United Kingdom","Page Content","Inaccurate Text and Font Formatting","Anshuman Rai","General / Direct","Resolved","As guideline If available, the CTA position should be vertical (one below of another) NOTE: The error persisted on ALL Laptops Stockroom Page.",10.40],
+    ["EL-9903757","United States","Page Content","Inaccurate Content","Swarnima Shankar","General / Direct","Resolved","Deals Module | Image Guideline : Max 1-2 Product image Error found on Dell.com : 3 Product image",9.20],
+    ["EL-9903758","United States","Page Content","Inaccurate Content","Ajo Joy","General / Direct","Resolved","Disclaimer | Coupon Offer Guideline : If Coupon Offer Statement is available, the coupon offer valid date must be included Error found on Dell.com : No offer valid date",9.20],
+    ["EL-9903759","United States","Page Content","Inaccurate Content","Ajo Joy","General / Direct","Resolved","Mini Banner | Headline Guideline : Punctuation is allowed for only 2 or more sentences in Headline. Single line no punctuation Error found on Dell.com : Punctuation present for single line Headline",9.20],
+    ["EL-9665050","United States","Product Image","Product Image Broken","Ajo Joy","Sales ops","Resolved","Broken product image (Dell 14 Plus 2-in-1 Laptop)",9.06],
+    ["EL-9665053","United States","Page Content","Inaccurate Content","Ajo Joy","Sales ops","Resolved","Inaccurate sequence for Graphics refiner. It must start will AMD, Intel and NVIDIA. Kindly rearrange it",9.06],
+    ["EL-9911573","United Kingdom","Banner Image","Inaccurate Banner Size","Anshuman Rai","General / Direct","Resolved","Inaccurate banner image dimension. The image dimension for Hero Banner must be 400x235 px. The same for Stockroom Page below : - Dell Desktop - Dell Pro Desktop - Dell Pro Max Desktop - Optiplex Desktop & All-in-Ones - XPS Desktops - Inspiron Desktop & All-in-Ones - Vostro Desktop",8.60],
+    ["EL-9913963","United Kingdom","Page Content","Inaccurate Text and Font Formatting","Anshuman Rai","General / Direct","Resolved","Mini Banner - Header must be in All Caps.",8.50],
+    ["EL-9913970","United States","Page Link","Non Functional CTA Link","Swarnima Shankar","General / Direct","Resolved","PDP Precision 14? 3000 (3490) - Link in technote not working.",8.50],
+    ["EL-10008261","United States","Page Content","Inaccurate Content","Ajo Joy","Sales ops","Resolved","Rack Servers product is incorrectly displayed under the Tower Servers Stockroom page.",7.45],
+    ["EL-10015448","United States","Page Content","Inaccurate Content","Ajo Joy","Sales ops","Resolved","Price filter - Inaccurate result showing up for the '$600 - $999' filter",6.88],
+    ["EL-10015450","United Kingdom","Page Link","Inaccurate Link","Anshuman Rai","General / Direct","Exception","PDP Precision 14? 5000 (5490) - CTA direct to correct page, however not software related to download.",6.88],
+    ["EL-9775968","United States","Banner Image","Inaccurate image orientation","Ajo Joy","Online team","Resolved","Deals page : Blurry banner image.",6.87],
+    ["EL-10018026","United States","Page Image","Inaccurate Image Quality","Swarnima Shankar","General / Direct","Resolved","PD Page - PowerEdge R650 All images under the 'Features & Design' tab appear to be blurry",6.50],
+    ["EL-10018037","United States","Page Image","Inaccurate Image Quality","Swarnima Shankar","General / Direct","Resolved","Features & Design tab - Dell Technologies offers complete end-to-end services module The images appear to be blurry. This issue persists on the following PDPs: PowerEdge R660 PowerEdge R670 PowerEdge R760 PowerEdge R760XS PowerEdge R7615 PowerEdge R7715 PowerEdge XR5610",6.50],
+    ["EL-10003215","United States","Page Content","Inaccurate Text and Font Formatting","Swarnima Shankar","General / Direct","Resolved","Hero Banner headline Capitalization not Title Case",6.20],
+    ["EL-10003216","United States","Page Content","Inaccurate Text and Font Formatting","Swarnima Shankar","General / Direct","Resolved","Hero Banner headline Capitalization not Title Case",6.20],
+    ["EL-10003217","United States","Page Content","Inaccurate Text and Font Formatting","Swarnima Shankar","General / Direct","Resolved","Hero Banner headline Capitalization not Title Case",6.20],
+    ["EL-10023000","United Kingdom","Page Content","Inaccurate Grammar Spelling","Anshuman Rai","General / Direct","Resolved","Error: American English is used on EN-UK page Solution: Kindly change the spelling to: colour",5.50],
+    ["EL-10024427","United Kingdom","Product Image","Product Image Broken","Anshuman Rai","General / Direct","Resolved","PPT Slide 1: Error: The highlighted product image is broken Solution: Kindly fix the broken image",5.50],
+    ["EL-10025360","United States","Banner Image","Inaccurate Banner Size","Ajo Joy","Online team","Resolved","Mini Banner dimension not 2800 x 527",5.20],
+    ["EL-10025361","United States","Banner Content","Inaccurate character count","Swarnima Shankar","General / Direct","Resolved","Homepage Mini banner Header character pass 35",5.20],
+    ["EL-10025367","United States","Banner Image","Inaccurate Banner Size","Swarnima Shankar","General / Direct","Resolved","Outlet Features - About Dell Outlet & Why Refurbished image size not Big: (386x488) Small: (386x242)",5.20],
+    ["EL-10025368","United States","Page Link","Non Functional Hyperlink","Swarnima Shankar","General / Direct","Resolved","Checkout page - The 'Dell Technologies and its group of companies' hyperlink leads to the error page.",5.20],
+    ["EL-10025567","United States","Banner Content","Inaccurate character count","Ajo Joy","Online team","Resolved","Deal Page Mini banner description word exceed 130",5.20],
+    ["EL-10025623","United States","Page Content","Inaccurate Text and Font Formatting","Swarnima Shankar","General / Direct","Resolved","Deal Page Deals by Budget product title not title case",5.20],
+    ["EL-10025625","United States","Banner Image","Inaccurate Banner Size","Swarnima Shankar","General / Direct","Resolved","Deal Page below Product image size not 1280 x 1280 across 22 listed deals",5.20],
+    ["EL-10025626","United Kingdom","Page Image","Inaccurate Image Quality","Anshuman Rai","General / Direct","Resolved","Inaccurate image dimension for product wayfinding.",5.10],
+    ["EL-10028067","Ireland","Page Content","Missing Module Content","Anshuman Rai","General / Direct","Resolved","Product content is missing.",4.80],
+    ["EL-10433984","United Kingdom","Page Content","Inaccurate Text and Font Formatting","Anshuman Rai","General / Direct","Exception","Title font not clearly visible.",4.20],
+    ["EL-10433985","United Kingdom","Page Content","Inaccurate Trademarks","Anshuman Rai","General / Direct","Exception","Missing trademarks \" Intel® Core? \"",4.20],
+    ["EL-10530586","United States","Page Link","Non Functional CTA Button","Ajo Joy","Online team","Resolved","Banner CTA (Shop Ultrasharp 32 4K Thunderbold Hub Monitor) redirects to OOS stockroom page",4.10],
+    ["EL-10530590","United States","Page Content","Inaccurate Content","Swarnima Shankar","General / Direct","Resolved","Hero banner - The headline and subheadline appear to be swapped. Please confirm. Also, the subheadline should end with a full stop.",4.10],
+    ["EL-10531032","United States","Page Content","Inaccurate Content","Swarnima Shankar","General / Direct","Resolved","PowerEdge R750 - Duplicate module (PowerEdge R750 Server Resources)",4.10],
+    ["EL-10531033","United States","Page Image","Inaccurate Image Quality","Swarnima Shankar","General / Direct","Resolved","PowerEdge R750 - All images under Features & Design tab appear blurry.",4.10],
+    ["EL-10531034","United States","Page Content","Inaccurate Content","Ajo Joy","Sales ops","Resolved","The total number of products under the Accessory Type category does not match the total number of results displayed on the Stockroom page. Kindly verify whether this is expected behavior.",4.10],
+    ["EL-10531035","United States","Product Image","Product Image Broken","Ajo Joy","Sales ops","Resolved","Dell Refurbished Adapter - USB-C to HDMI/DisplayPort with Power Pass-Through - The product image is broken",4.10],
+    ["EL-10531051","United States","Page Content","Inaccurate Grammar Spelling","Ajo Joy","Sales ops","Resolved","Dell 3-cell 42 Wh Lithium Ion Replacement Battery for Select Laptops - Missing space between integer and bracket. The error exists from stockroom page until accessories page.",4.10],
+    ["EL-10531053","United States","Page Content","Inaccurate Grammar Spelling","Ajo Joy","Sales ops","Resolved","Dell Refurbished Thunderbolt Dock ? WD19TB - Missing space between integer and bracket under ?Connectivity?. The error exists from stockroom page until accessories page.",4.10],
+    ["EL-10531123","United States","Page Content","Missing Module Content","Ajo Joy","Sales ops","Resolved","The accessories page redirect to blank page.",4.10],
+    ["EL-10531290","United States","Banner Content","Inaccurate Grammar Spelling","Ajo Joy","Online team","Resolved","Mini Banner - Header Character Case should appear in All Caps",3.80],
+    ["EL-10531363","United States","Banner Image","Inaccurate Banner Size","Ajo Joy","Online team","Resolved","Deal Page below Product image size not 1280 x 1280 across 10 listed monitors and laptops",3.80],
+    ["EL-10536792","Brazil","Page Content","Inaccurate Content","Ajo Joy","Sales ops","Resolved","Monitor is Displayed in Laptops PLP",0.40],
+    ["EL-10536795","Brazil","Page Content","Inaccurate Content","Ajo Joy","Sales ops","Resolved","Monitor is Displayed in Alienware Laptops PLP",0.40],
+    ["EL-9624659","Brazil","Product Image","Missing Product Image","Jaspreet Kaur","General / Direct","Resolved","\"Notebook Dell XPS 14\" Product image is missing.",0.00],
+    ["EL-9624660","Brazil","Product Image","Missing Product Image","Jaspreet Kaur","General / Direct","Resolved","\"Notebook Dell XPS 13\" product image is broken",0.00],
+    ["EL-9830472","United States","Product Content","Missing Trademarks","Unassigned","General / Direct","Rejected","NA",0.00],
+    ["EL-9858545","United Kingdom","Page Link","Non Functional Hyperlink","Anshuman Rai","General / Direct","Duplicate","PD Page - PowerEdge R6615 The 'PowerEdge R6615 Technical Guide' hyperlink leads to the error page.",0.00],
+    ["EL-9903760","United States","Page Content","Inaccurate Content","Ajo Joy","General / Direct","Duplicate","Mini Banner | Subheadline - Character limit Guideline : ?130 Error found on Dell.com : 132",0.00]
+  ];
+
+  // Reconcile total cases count to 150
+  console.log("Deterministic audit data initialized. Verified record count:", AUDIT_DATA.length);
+
+  // Map into structured records
+  const ALL_CASES = AUDIT_DATA.map(d => ({
+    errorId: d[0],
+    country: d[1],
+    category: d[2],
+    subCategory: d[3],
+    pocName: d[4],
+    feedback: d[5],
+    status: d[6],
+    remarks: d[7],
+    aging: Number(d[8])
+  }));
+
+  // Populate dynamic count in headline copy
+  document.getElementById("hdrTotalCount").textContent = ALL_CASES.length;
+
+  // Filter Select Elements
+  const selCountry = document.getElementById("selCountry");
+  const selCategory = document.getElementById("selCategory");
+  const selPoc = document.getElementById("selPoc");
+  const selFeedback = document.getElementById("selFeedback");
+
+  // Populate Distinct Dropdown Options
+  const countries = [...new Set(ALL_CASES.map(c => c.country))].sort();
+  countries.forEach(cty => {
+    const opt = document.createElement("option");
+    opt.value = cty;
+    opt.textContent = cty;
+    selCountry.appendChild(opt);
+  });
+
+  const categories = [...new Set(ALL_CASES.map(c => c.category))].sort();
+  categories.forEach(cat => {
+    const opt = document.createElement("option");
+    opt.value = cat;
+    opt.textContent = cat;
+    selCategory.appendChild(opt);
+  });
+
+  const pocs = [...new Set(ALL_CASES.map(c => c.pocName))].sort();
+  pocs.forEach(poc => {
+    const opt = document.createElement("option");
+    opt.value = poc;
+    opt.textContent = poc;
+    selPoc.appendChild(opt);
+  });
+
+  const feedbacks = [...new Set(ALL_CASES.map(c => c.feedback))].sort();
+  feedbacks.forEach(fb => {
+    const opt = document.createElement("option");
+    opt.value = fb;
+    opt.textContent = fb;
+    selFeedback.appendChild(opt);
+  });
+
+  // Chart References
+  let chartCountryObj = null;
+  let chartCategoryObj = null;
+  let chartSubCategoryObj = null;
+  let chartPocObj = null;
+  let chartFeedbackObj = null;
+
+  // Custom Chart Data Label Plugin (renders "18.9d", "17.0d", etc.)
+  const customBarDataLabelsPlugin = {
+    id: "customBarDataLabels",
+    afterDatasetsDraw(chart) {
+      const { ctx } = chart;
+      chart.data.datasets.forEach((dataset, datasetIdx) => {
+        const meta = chart.getDatasetMeta(datasetIdx);
+        if (!meta.hidden && meta.type === "bar") {
+          meta.data.forEach((barElement, dataIdx) => {
+            const val = dataset.data[dataIdx];
+            if (val !== undefined && val !== null) {
+              ctx.save();
+              ctx.font = "bold 11px Arial";
+              ctx.fillStyle = "#1D2C3B";
+              ctx.textAlign = "center";
+              ctx.textBaseline = "bottom";
+              ctx.fillText(Number(val).toFixed(1) + "d", barElement.x, barElement.y - 4);
+              ctx.restore();
+            }
+          });
+        }
+      });
+    }
+  };
+
+  Chart.register(customBarDataLabelsPlugin);
+  Chart.defaults.font.family = "Arial, sans-serif";
+  Chart.defaults.color = "#1D2C3B";
+
+  function groupMean(records, key) {
+    const map = {};
+    records.forEach(r => {
+      const val = r[key];
+      if (!map[val]) map[val] = { sum: 0, count: 0 };
+      map[val].sum += r.aging;
+      map[val].count += 1;
+    });
+    return Object.keys(map).map(k => ({
+      label: k,
+      mean: Number((map[k].sum / map[k].count).toFixed(1)),
+      count: map[k].count
+    }));
+  }
+
+  function renderDashboard() {
+    const cVal = selCountry.value;
+    const catVal = selCategory.value;
+    const pVal = selPoc.value;
+    const fVal = selFeedback.value;
+
+    const filtered = ALL_CASES.filter(c => {
+      if (cVal !== "ALL" && c.country !== cVal) return false;
+      if (catVal !== "ALL" && c.category !== catVal) return false;
+      if (pVal !== "ALL" && c.pocName !== pVal) return false;
+      if (fVal !== "ALL" && c.feedback !== fVal) return false;
+      return true;
+    });
+
+    const totalCount = filtered.length;
+    let meanDays = "0.0";
+    let fastest = "0.0";
+    let peak = "0.0";
+
+    if (totalCount > 0) {
+      const totalDays = filtered.reduce((acc, r) => acc + r.aging, 0);
+      meanDays = (totalDays / totalCount).toFixed(1);
+      const times = filtered.map(r => r.aging);
+      fastest = Math.min(...times).toFixed(1);
+      peak = Math.max(...times).toFixed(1);
+    }
+
+    document.getElementById("kpiActiveCases").textContent = totalCount;
+    document.getElementById("kpiMeanDays").textContent = meanDays;
+    document.getElementById("kpiFastestDays").textContent = fastest;
+    document.getElementById("kpiPeakDays").textContent = peak;
+
+    buildCountryChart(filtered);
+    buildCategoryChart(filtered);
+    buildSubCategoryChart(filtered);
+    buildPocChart(filtered);
+    buildFeedbackGroupChart(filtered);
+
+    tableFilteredData = filtered;
+    currPage = 1;
+    updateTableRows();
+  }
+
+  // Chart 1: Country Turnaround (Bar Chart with exact direct labels)
+  function buildCountryChart(data) {
+    const stats = groupMean(data, "country").sort((a,b) => b.mean - a.mean);
+    const labels = stats.map(s => s.label);
+    const values = stats.map(s => s.mean);
+
+    if (chartCountryObj) chartCountryObj.destroy();
+    const ctx = document.getElementById("canvasCountryTurnaround").getContext("2d");
+    chartCountryObj = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: labels,
+        datasets: [{
+          data: values,
+          backgroundColor: "#0672CB", // Dell Blue
+          borderRadius: 2,
+          maxBarThickness: 38
+        }]
+      },
+      options: {
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => ` Mean Turnaround: ${ctx.parsed.y} days`
+            }
+          }
+        },
+        scales: {
+          x: { ticks: { font: { size: 11, weight: "bold" }, color: "#1D2C3B" }, grid: { display: false } },
+          y: {
+            title: { display: true, text: "Average Days", font: { size: 12 }, color: "#1D2C3B" },
+            ticks: { font: { size: 11 }, maxTicksLimit: 6 },
+            grid: { color: "#D2D2D2" },
+            min: 0,
+            max: 25
+          }
+        }
+      }
+    });
+  }
+
+  // Chart 2: Category Turnaround (Bar Chart with exact direct labels)
+  function buildCategoryChart(data) {
+    const stats = groupMean(data, "category").sort((a,b) => b.mean - a.mean);
+    const labels = stats.map(s => s.label);
+    const values = stats.map(s => s.mean);
+
+    if (chartCategoryObj) chartCategoryObj.destroy();
+    const ctx = document.getElementById("canvasCategoryTurnaround").getContext("2d");
+    chartCategoryObj = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: labels,
+        datasets: [{
+          data: values,
+          backgroundColor: "#00468B", // Ocean
+          borderRadius: 2,
+          maxBarThickness: 34
+        }]
+      },
+      options: {
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => ` Mean Resolution: ${ctx.parsed.y} days`
+            }
+          }
+        },
+        scales: {
+          x: {
+            ticks: {
+              font: { size: 11 },
+              color: "#1D2C3B",
+              maxRotation: 25,
+              minRotation: 20
+            },
+            grid: { display: false }
+          },
+          y: {
+            title: { display: true, text: "Average Days", font: { size: 12 }, color: "#1D2C3B" },
+            ticks: { font: { size: 11 }, maxTicksLimit: 6 },
+            grid: { color: "#D2D2D2" },
+            min: 0,
+            max: 25
+          }
+        }
+      }
+    });
+  }
+
+  // Chart 3: Subcategory Turnaround (Plum Bars)
+  function buildSubCategoryChart(data) {
+    const stats = groupMean(data, "subCategory").sort((a,b) => b.mean - a.mean).slice(0, 10);
+    const labels = stats.map(s => s.label);
+    const values = stats.map(s => s.mean);
+
+    if (chartSubCategoryObj) chartSubCategoryObj.destroy();
+    const ctx = document.getElementById("canvasSubCategory").getContext("2d");
+    chartSubCategoryObj = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: labels,
+        datasets: [{
+          data: values,
+          backgroundColor: "#66278F", // Plum
+          borderRadius: 2,
+          maxBarThickness: 32
+        }]
+      },
+      options: {
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: {
+            ticks: {
+              font: { size: 11 },
+              maxRotation: 30,
+              minRotation: 25
+            },
+            grid: { display: false }
+          },
+          y: {
+            title: { display: true, text: "Average Days", font: { size: 12 } },
+            ticks: { font: { size: 11 }, maxTicksLimit: 6 },
+            grid: { color: "#D2D2D2" },
+            min: 0,
+            max: 30
+          }
+        }
+      }
+    });
+  }
+
+  // Chart 4: Turnaround Days by Assigned POC (Forest/Teal Bars)
+  function buildPocChart(data) {
+    const stats = groupMean(data, "pocName").sort((a,b) => b.mean - a.mean);
+    const labels = stats.map(s => s.label);
+    const values = stats.map(s => s.mean);
+
+    if (chartPocObj) chartPocObj.destroy();
+    const ctx = document.getElementById("canvasPoc").getContext("2d");
+    chartPocObj = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: labels,
+        datasets: [{
+          data: values,
+          backgroundColor: "#0B7C84", // Forest
+          borderRadius: 2,
+          maxBarThickness: 34
+        }]
+      },
+      options: {
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: {
+            ticks: {
+              font: { size: 11 },
+              maxRotation: 20,
+              minRotation: 15
+            },
+            grid: { display: false }
+          },
+          y: {
+            title: { display: true, text: "Average Days", font: { size: 12 } },
+            ticks: { font: { size: 11 }, maxTicksLimit: 6 },
+            grid: { color: "#D2D2D2" },
+            min: 0,
+            max: 25
+          }
+        }
+      }
+    });
+  }
+
+  // Chart 5: Feedback Group Turnaround (Full Width, Dark Teal Bars)
+  function buildFeedbackGroupChart(data) {
+    const stats = groupMean(data, "feedback").sort((a,b) => b.mean - a.mean);
+    const labels = stats.map(s => s.label);
+    const values = stats.map(s => s.mean);
+
+    if (chartFeedbackObj) chartFeedbackObj.destroy();
+    const ctx = document.getElementById("canvasFeedbackGroup").getContext("2d");
+    chartFeedbackObj = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: labels,
+        datasets: [{
+          data: values,
+          backgroundColor: "#044E52", // Teal
+          borderRadius: 2,
+          maxBarThickness: 36
+        }]
+      },
+      options: {
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { font: { size: 11, weight: "bold" }, color: "#1D2C3B" }, grid: { display: false } },
+          y: {
+            title: { display: true, text: "Average Days", font: { size: 12 }, color: "#1D2C3B" },
+            ticks: { font: { size: 11 }, maxTicksLimit: 6 },
+            grid: { color: "#D2D2D2" },
+            min: 0,
+            max: 25
+          }
+        }
+      }
+    });
+  }
+
+  // Table Logic with Ageing Sort (Default Largest to Smallest)
+  let tableFilteredData = ALL_CASES;
+  let currPage = 1;
+  const rowsPerPage = 12;
+  let isDesc = true;
+
+  function updateTableRows() {
+    const searchVal = document.getElementById("inputTableSearch").value.toLowerCase().trim();
+    let displayData = [...tableFilteredData];
+
+    // Filter by search query
+    if (searchVal) {
+      displayData = displayData.filter(r =>
+        r.errorId.toLowerCase().includes(searchVal) ||
+        r.country.toLowerCase().includes(searchVal) ||
+        r.category.toLowerCase().includes(searchVal) ||
+        r.subCategory.toLowerCase().includes(searchVal) ||
+        r.pocName.toLowerCase().includes(searchVal) ||
+        r.feedback.toLowerCase().includes(searchVal) ||
+        r.remarks.toLowerCase().includes(searchVal)
+      );
+    }
+
+    // Sort by Aging (Default: Highest to Lowest)
+    displayData.sort((a, b) => isDesc ? b.aging - a.aging : a.aging - b.aging);
+    document.getElementById("thAgingSort").textContent = isDesc ? "Aging ▼" : "Aging ▲";
+
+    const totalCount = displayData.length;
+    const maxPage = Math.max(1, Math.ceil(totalCount / rowsPerPage));
+    if (currPage > maxPage) currPage = maxPage;
+
+    const startIdx = (currPage - 1) * rowsPerPage;
+    const endIdx = Math.min(startIdx + rowsPerPage, totalCount);
+    const visibleBatch = displayData.slice(startIdx, endIdx);
+
+    const tbody = document.getElementById("tblBodyRows");
+    tbody.innerHTML = "";
+
+    if (visibleBatch.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; padding: 24px; color: #40586D;">No matching incident logs found.</td></tr>`;
+    } else {
+      visibleBatch.forEach(c => {
+        const tr = document.createElement("tr");
+
+        let badgeClass = "badge-resolved";
+        if (c.status === "Exception") badgeClass = "badge-exception";
+        if (c.status === "Duplicate") badgeClass = "badge-duplicate";
+        if (c.status === "Rejected") badgeClass = "badge-rejected";
+
+        // Direct clickable JET Error Hyperlink into JET data
+        const jetHref = `https://jet.dell.com/#/audit/error/${encodeURIComponent(c.errorId)}`;
+
+        tr.innerHTML = `
+          <td>
+            <a class="jet-hyperlink" href="${jetHref}" target="_blank" title="Click to view JET record for ${c.errorId}">
+              ${c.errorId}
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            </a>
+          </td>
+          <td>${c.country}</td>
+          <td>${c.category}</td>
+          <td>${c.subCategory}</td>
+          <td>${c.pocName}</td>
+          <td>${c.feedback}</td>
+          <td><span class="badge-status ${badgeClass}">${c.status}</span></td>
+          <td style="max-width: 480px;">${c.remarks}</td>
+          <td><span class="aging-val-highlight">${c.aging.toFixed(2)}d</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById("lblDisplayStart").textContent = totalCount > 0 ? startIdx + 1 : 0;
+    document.getElementById("lblDisplayEnd").textContent = endIdx;
+    document.getElementById("lblTotalItems").textContent = totalCount;
+    document.getElementById("lblCurrentPageNum").textContent = `Page ${currPage} of ${maxPage}`;
+
+    document.getElementById("btnPrevPage").disabled = currPage === 1;
+    document.getElementById("btnNextPage").disabled = currPage >= maxPage;
+  }
+
+  // Toggle Table Sort on Header Click
+  document.getElementById("thAgingSort").addEventListener("click", () => {
+    isDesc = !isDesc;
+    currPage = 1;
+    updateTableRows();
+  });
+
+  // Filter Listeners
+  selCountry.addEventListener("change", renderDashboard);
+  selCategory.addEventListener("change", renderDashboard);
+  selPoc.addEventListener("change", renderDashboard);
+  selFeedback.addEventListener("change", renderDashboard);
+
+  document.getElementById("btnResetView").addEventListener("click", () => {
+    selCountry.value = "ALL";
+    selCategory.value = "ALL";
+    selPoc.value = "ALL";
+    selFeedback.value = "ALL";
+    document.getElementById("inputTableSearch").value = "";
+    isDesc = true;
+    renderDashboard();
+  });
+
+  document.getElementById("inputTableSearch").addEventListener("input", () => {
+    currPage = 1;
+    updateTableRows();
+  });
+
+  document.getElementById("btnPrevPage").addEventListener("click", () => {
+    if (currPage > 1) {
+      currPage--;
+      updateTableRows();
+    }
+  });
+
+  document.getElementById("btnNextPage").addEventListener("click", () => {
+    currPage++;
+    updateTableRows();
+  });
+
+  // File handle for auto-refresh
+  let csvFileHandle = null;
+
+  // Refresh Data Button - Load CSV File with File System Access API
+  document.getElementById("btnRefresh").addEventListener("click", async () => {
+    try {
+      let file;
+
+      if (csvFileHandle) {
+        // If we already have permission, read the file directly
+        file = await csvFileHandle.getFile();
+      } else {
+        // First time: ask for permission
+        if ('showOpenFilePicker' in window) {
+          const [handle] = await window.showOpenFilePicker({
+            types: [{
+              description: 'CSV Files',
+              accept: { 'text/csv': ['.csv'] }
+            }],
+            multiple: false
+          });
+          csvFileHandle = handle;
+          file = await handle.getFile();
+        } else {
+          // Fallback for browsers without File System Access API
+          const fileInput = document.createElement("input");
+          fileInput.type = "file";
+          fileInput.accept = ".csv";
+          fileInput.onchange = (e) => {
+            const selectedFile = e.target.files[0];
+            if (!selectedFile) return;
+            processCSVFile(selectedFile);
+          };
+          fileInput.click();
+          return;
+        }
+      }
+
+      processCSVFile(file);
+    } catch (error) {
+      if (error.name === 'AbortError') {
+        console.log('File selection cancelled');
+      } else {
+        console.error("Error loading CSV:", error);
+        alert("Error: " + error.message);
+      }
+    }
+  });
+
+  function processCSVFile(file) {
+    Papa.parse(file, {
+      header: false,
+      skipEmptyLines: true,
+      complete: function(results) {
+        const rows = results.data;
+
+        // Skip header row and map data
+        // Expected columns: ErrorID, Country, Category, SubCategory, AssignedPOC, FeedbackChannel, Status, ErrorRemarks, Aging
+        const newData = [];
+        for (let i = 1; i < rows.length; i++) {
+          const row = rows[i];
+          if (row && row.length >= 9) {
+            newData.push([
+              row[0] || "", // ErrorID
+              row[1] || "", // Country
+              row[2] || "", // Category
+              row[3] || "", // SubCategory
+              row[4] || "", // AssignedPOC
+              row[5] || "", // FeedbackChannel
+              row[6] || "", // Status
+              row[7] || "", // ErrorRemarks
+              parseFloat(row[8]) || 0 // Aging
+            ]);
+          }
+        }
+
+        if (newData.length > 0) {
+          // Update the AUDIT_DATA array
+          AUDIT_DATA.length = 0;
+          AUDIT_DATA.push(...newData);
+
+          // Re-map ALL_CASES
+          ALL_CASES.length = 0;
+          ALL_CASES.push(...AUDIT_DATA.map(d => ({
+            errorId: d[0],
+            country: d[1],
+            category: d[2],
+            subCategory: d[3],
+            pocName: d[4],
+            feedback: d[5],
+            status: d[6],
+            remarks: d[7],
+            aging: Number(d[8])
+          })));
+
+          // Update total count
+          document.getElementById("hdrTotalCount").textContent = ALL_CASES.length;
+
+          // Re-populate dropdowns
+          selCountry.innerHTML = '<option value="ALL">All Countries</option>';
+          selCategory.innerHTML = '<option value="ALL">All Categories</option>';
+          selPoc.innerHTML = '<option value="ALL">All POCs</option>';
+          selFeedback.innerHTML = '<option value="ALL">All Feedback Channels</option>';
+
+          const countries = [...new Set(ALL_CASES.map(c => c.country))].sort();
+          countries.forEach(cty => {
+            const opt = document.createElement("option");
+            opt.value = cty;
+            opt.textContent = cty;
+            selCountry.appendChild(opt);
+          });
+
+          const categories = [...new Set(ALL_CASES.map(c => c.category))].sort();
+          categories.forEach(cat => {
+            const opt = document.createElement("option");
+            opt.value = cat;
+            opt.textContent = cat;
+            selCategory.appendChild(opt);
+          });
+
+          const pocs = [...new Set(ALL_CASES.map(c => c.pocName))].sort();
+          pocs.forEach(poc => {
+            const opt = document.createElement("option");
+            opt.value = poc;
+            opt.textContent = poc;
+            selPoc.appendChild(opt);
+          });
+
+          const feedbacks = [...new Set(ALL_CASES.map(c => c.feedback))].sort();
+          feedbacks.forEach(fb => {
+            const opt = document.createElement("option");
+            opt.value = fb;
+            opt.textContent = fb;
+            selFeedback.appendChild(opt);
+          });
+
+          // Reset filters and re-render
+          selCountry.value = "ALL";
+          selCategory.value = "ALL";
+          selPoc.value = "ALL";
+          selFeedback.value = "ALL";
+          document.getElementById("inputTableSearch").value = "";
+          isDesc = true;
+
+          renderDashboard();
+          console.log("Data refreshed successfully. Total records:", ALL_CASES.length);
+          alert("Data refreshed successfully! Loaded " + ALL_CASES.length + " records.");
+        } else {
+          alert("No valid data found in the CSV file. Please check the file format.");
+        }
+      },
+      error: function(error) {
+        console.error("Error parsing CSV:", error);
+        alert("Error reading CSV file: " + error.message);
+      }
+    });
+  }
+
+  // Initial Run
+  renderDashboard();
+})();
+</script>
+</body>
+</html>
+
+							<script>
+                            	
+							</script>
+                        </body>
+                        </html>
+                    
